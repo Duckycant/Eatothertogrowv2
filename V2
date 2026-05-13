@@ -1,77 +1,431 @@
--- Food Bring Loop GUI
+--====================================================
+-- FOOD FARM GUI + SCRIPT USER ESP
+-- OWNER ID: 3512147680
+--====================================================
 
-local player = game.Players.LocalPlayer
+local OWNER_ID = 3512147680
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+local player = Players.LocalPlayer
+
 local char = player.Character or player.CharacterAdded:Wait()
 local hrp = char:WaitForChild("HumanoidRootPart")
+local humanoid = char:WaitForChild("Humanoid")
+
+local savedSpeed = 16
+local savedJump = 50
+
+--====================================================
+-- CHARACTER UPDATE
+--====================================================
 
 player.CharacterAdded:Connect(function(c)
+
 	char = c
 	hrp = c:WaitForChild("HumanoidRootPart")
+	humanoid = c:WaitForChild("Humanoid")
+
+	task.wait(1)
+
+	humanoid.WalkSpeed = savedSpeed
+
+	pcall(function()
+		humanoid.UseJumpPower = true
+		humanoid.JumpPower = savedJump
+	end)
 end)
 
--- GUI
+--====================================================
+-- SCRIPT USER MARKER
+--====================================================
+
+pcall(function()
+	player:SetAttribute("UsingFoodScript", true)
+end)
+
+if not player:FindFirstChild("FoodScriptUser") then
+	local folder = Instance.new("Folder")
+	folder.Name = "FoodScriptUser"
+	folder.Parent = player
+end
+
+--====================================================
+-- MAIN USER GUI
+--====================================================
+
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "FoodBringGUI"
+ScreenGui.Name = "FoodFarmGUI"
 ScreenGui.Parent = game.CoreGui
 
-local Frame = Instance.new("Frame")
-Frame.Parent = ScreenGui
-Frame.Size = UDim2.new(0, 260, 0, 140)
-Frame.Position = UDim2.new(0.5, -130, 0.5, -70)
-Frame.BackgroundColor3 = Color3.fromRGB(40,40,40)
-Frame.Active = true
-Frame.Draggable = true
+local MainFrame = Instance.new("Frame")
+MainFrame.Parent = ScreenGui
+MainFrame.Size = UDim2.new(0,280,0,360)
+MainFrame.Position = UDim2.new(0.5,-140,0.5,-180)
+MainFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+MainFrame.Active = true
+MainFrame.Draggable = true
 
-local Corner = Instance.new("UICorner")
-Corner.Parent = Frame
+Instance.new("UICorner", MainFrame)
 
 local Title = Instance.new("TextLabel")
-Title.Parent = Frame
+Title.Parent = MainFrame
 Title.Size = UDim2.new(1,0,0,35)
 Title.BackgroundTransparency = 1
-Title.Text = "Food Bring Loop"
+Title.Text = "Food Farm GUI"
 Title.TextColor3 = Color3.new(1,1,1)
 Title.TextScaled = true
 Title.Font = Enum.Font.SourceSansBold
 
--- BUTTON
-local BringBtn = Instance.new("TextButton")
-BringBtn.Parent = Frame
-BringBtn.Size = UDim2.new(0,220,0,50)
-BringBtn.Position = UDim2.new(0.5,-110,0,60)
-BringBtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
-BringBtn.TextColor3 = Color3.new(1,1,1)
-BringBtn.TextScaled = true
-BringBtn.Font = Enum.Font.SourceSansBold
-BringBtn.Text = "Start Bring Loop"
+--====================================================
+-- CREATE BUTTON
+--====================================================
 
-local BtnCorner = Instance.new("UICorner")
-BtnCorner.Parent = BringBtn
+local function createButton(text,y)
 
--- LOOP
+	local btn = Instance.new("TextButton")
+	btn.Parent = MainFrame
+	btn.Size = UDim2.new(0,240,0,40)
+	btn.Position = UDim2.new(0.5,-120,0,y)
+	btn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+	btn.Text = text
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.TextScaled = true
+	btn.Font = Enum.Font.SourceSansBold
+
+	Instance.new("UICorner", btn)
+
+	return btn
+end
+
+local function createBox(place,y)
+
+	local box = Instance.new("TextBox")
+	box.Parent = MainFrame
+	box.Size = UDim2.new(0,240,0,35)
+	box.Position = UDim2.new(0.5,-120,0,y)
+	box.BackgroundColor3 = Color3.fromRGB(60,60,60)
+	box.PlaceholderText = place
+	box.Text = ""
+	box.TextColor3 = Color3.new(1,1,1)
+	box.TextScaled = true
+	box.Font = Enum.Font.SourceSansBold
+
+	Instance.new("UICorner", box)
+
+	return box
+end
+
+--====================================================
+-- BUTTONS
+--====================================================
+
+local BringBtn = createButton("Start Bring Loop",45)
+local ConvertBtn = createButton("Auto Convert OFF",95)
+local RebirthBtn = createButton("Auto Rebirth OFF",145)
+
+local SpeedBox = createBox("WalkSpeed",205)
+local JumpBox = createBox("JumpPower",250)
+
+local ApplyBtn = createButton("Apply Speed & Jump",300)
+
+--====================================================
+-- FOOD LOOP
+--====================================================
+
 local bringing = false
 
 BringBtn.MouseButton1Click:Connect(function()
+
 	bringing = not bringing
-	
+
 	if bringing then
+
 		BringBtn.Text = "Stop Bring Loop"
-		
-		while bringing do
-			for _, food in pairs(workspace.PickupItems.Food:GetChildren()) do
-				
-				local part = food:IsA("BasePart") and food
-					or food:FindFirstChildWhichIsA("BasePart")
-				
-				if part and hrp then
-					part.CFrame = hrp.CFrame
+
+		task.spawn(function()
+
+			while bringing do
+
+				for _,food in pairs(workspace.PickupItems.Food:GetChildren()) do
+
+					local part = food:IsA("BasePart") and food
+						or food:FindFirstChildWhichIsA("BasePart")
+
+					if part and hrp then
+						part.CFrame = hrp.CFrame
+					end
 				end
+
+				task.wait()
 			end
-			
-			task.wait()
-		end
-		
+		end)
+
 	else
 		BringBtn.Text = "Start Bring Loop"
+	end
+end)
+
+--====================================================
+-- AUTO CONVERT
+--====================================================
+
+local autoConvert = false
+
+ConvertBtn.MouseButton1Click:Connect(function()
+
+	autoConvert = not autoConvert
+
+	if autoConvert then
+
+		ConvertBtn.Text = "Auto Convert ON"
+
+		task.spawn(function()
+
+			while autoConvert do
+
+				ReplicatedStorage
+					:WaitForChild("Events")
+					:WaitForChild("GeneralRemoteEvent")
+					:FireServer("ConvertFoodToCoins")
+
+				task.wait(1)
+			end
+		end)
+
+	else
+		ConvertBtn.Text = "Auto Convert OFF"
+	end
+end)
+
+--====================================================
+-- AUTO REBIRTH
+--====================================================
+
+local autoRebirth = false
+
+RebirthBtn.MouseButton1Click:Connect(function()
+
+	autoRebirth = not autoRebirth
+
+	if autoRebirth then
+
+		RebirthBtn.Text = "Auto Rebirth ON"
+
+		task.spawn(function()
+
+			while autoRebirth do
+
+				ReplicatedStorage
+					:WaitForChild("Events")
+					:WaitForChild("GeneralRemoteEvent")
+					:FireServer("Rebirth")
+
+				task.wait(1)
+			end
+		end)
+
+	else
+		RebirthBtn.Text = "Auto Rebirth OFF"
+	end
+end)
+
+--====================================================
+-- SPEED + JUMP
+--====================================================
+
+ApplyBtn.MouseButton1Click:Connect(function()
+
+	local speed = tonumber(SpeedBox.Text)
+	local jump = tonumber(JumpBox.Text)
+
+	if speed then
+		savedSpeed = speed
+		humanoid.WalkSpeed = speed
+	end
+
+	if jump then
+
+		savedJump = jump
+
+		pcall(function()
+			humanoid.UseJumpPower = true
+			humanoid.JumpPower = jump
+		end)
+	end
+end)
+
+--====================================================
+-- OWNER ESP
+--====================================================
+
+local function makeOwnerESP(plr)
+
+	local function apply()
+
+		if not plr.Character then
+			return
+		end
+
+		local character = plr.Character
+
+		if not character:FindFirstChild("OwnerESP") then
+
+			local hl = Instance.new("Highlight")
+			hl.Name = "OwnerESP"
+			hl.FillColor = Color3.fromRGB(255,0,0)
+			hl.OutlineColor = Color3.fromRGB(255,255,255)
+			hl.FillTransparency = 0.4
+			hl.Parent = character
+		end
+
+		local head = character:FindFirstChild("Head")
+
+		if head and not head:FindFirstChild("OwnerTag") then
+
+			local bill = Instance.new("BillboardGui")
+			bill.Name = "OwnerTag"
+			bill.Size = UDim2.new(0,200,0,50)
+			bill.StudsOffset = Vector3.new(0,3,0)
+			bill.AlwaysOnTop = true
+			bill.Parent = head
+
+			local txt = Instance.new("TextLabel")
+			txt.Parent = bill
+			txt.Size = UDim2.new(1,0,1,0)
+			txt.BackgroundTransparency = 1
+			txt.Text = "🛠️ OWNER ⚒️"
+			txt.TextScaled = true
+			txt.Font = Enum.Font.SourceSansBold
+			txt.TextColor3 = Color3.fromRGB(255,0,0)
+			txt.TextStrokeTransparency = 0
+		end
+	end
+
+	apply()
+
+	plr.CharacterAdded:Connect(function()
+		task.wait(1)
+		apply()
+	end)
+end
+
+for _,plr in pairs(Players:GetPlayers()) do
+	if plr.UserId == OWNER_ID then
+		makeOwnerESP(plr)
+	end
+end
+
+Players.PlayerAdded:Connect(function(plr)
+	if plr.UserId == OWNER_ID then
+		makeOwnerESP(plr)
+	end
+end)
+
+--====================================================
+-- SCRIPT USER ESP
+--====================================================
+
+local function makeScriptUserESP(plr)
+
+	if plr == player then
+		return
+	end
+
+	local function apply()
+
+		if not plr.Character then
+			return
+		end
+
+		local character = plr.Character
+
+		if not character:FindFirstChild("ScriptUserESP") then
+
+			local hl = Instance.new("Highlight")
+			hl.Name = "ScriptUserESP"
+			hl.FillColor = Color3.fromRGB(0,255,0)
+			hl.OutlineColor = Color3.fromRGB(255,255,255)
+			hl.FillTransparency = 0.5
+			hl.Parent = character
+		end
+
+		local head = character:FindFirstChild("Head")
+
+		if head and not head:FindFirstChild("ScriptUserTag") then
+
+			local bill = Instance.new("BillboardGui")
+			bill.Name = "ScriptUserTag"
+			bill.Size = UDim2.new(0,200,0,50)
+			bill.StudsOffset = Vector3.new(0,2.8,0)
+			bill.AlwaysOnTop = true
+			bill.Parent = head
+
+			local txt = Instance.new("TextLabel")
+			txt.Parent = bill
+			txt.Size = UDim2.new(1,0,1,0)
+			txt.BackgroundTransparency = 1
+			txt.Text = "SCRIPT USER"
+			txt.TextScaled = true
+			txt.Font = Enum.Font.SourceSansBold
+			txt.TextColor3 = Color3.fromRGB(0,255,0)
+			txt.TextStrokeTransparency = 0
+		end
+	end
+
+	apply()
+
+	plr.CharacterAdded:Connect(function()
+		task.wait(1)
+		apply()
+	end)
+end
+
+local function checkPlayer(plr)
+
+	if plr == player then
+		return
+	end
+
+	local usingScript = false
+
+	pcall(function()
+
+		if plr:GetAttribute("UsingFoodScript") == true then
+			usingScript = true
+		end
+
+		if plr:FindFirstChild("FoodScriptUser") then
+			usingScript = true
+		end
+	end)
+
+	if usingScript then
+		makeScriptUserESP(plr)
+	end
+end
+
+for _,plr in pairs(Players:GetPlayers()) do
+	checkPlayer(plr)
+end
+
+Players.PlayerAdded:Connect(function(plr)
+
+	task.wait(2)
+
+	checkPlayer(plr)
+end)
+
+task.spawn(function()
+
+	while true do
+
+		for _,plr in pairs(Players:GetPlayers()) do
+			checkPlayer(plr)
+		end
+
+		task.wait(1)
 	end
 end)
