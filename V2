@@ -1,0 +1,77 @@
+-- Food Bring Loop GUI
+
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+player.CharacterAdded:Connect(function(c)
+	char = c
+	hrp = c:WaitForChild("HumanoidRootPart")
+end)
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "FoodBringGUI"
+ScreenGui.Parent = game.CoreGui
+
+local Frame = Instance.new("Frame")
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 260, 0, 140)
+Frame.Position = UDim2.new(0.5, -130, 0.5, -70)
+Frame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+Frame.Active = true
+Frame.Draggable = true
+
+local Corner = Instance.new("UICorner")
+Corner.Parent = Frame
+
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1,0,0,35)
+Title.BackgroundTransparency = 1
+Title.Text = "Food Bring Loop"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextScaled = true
+Title.Font = Enum.Font.SourceSansBold
+
+-- BUTTON
+local BringBtn = Instance.new("TextButton")
+BringBtn.Parent = Frame
+BringBtn.Size = UDim2.new(0,220,0,50)
+BringBtn.Position = UDim2.new(0.5,-110,0,60)
+BringBtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+BringBtn.TextColor3 = Color3.new(1,1,1)
+BringBtn.TextScaled = true
+BringBtn.Font = Enum.Font.SourceSansBold
+BringBtn.Text = "Start Bring Loop"
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.Parent = BringBtn
+
+-- LOOP
+local bringing = false
+
+BringBtn.MouseButton1Click:Connect(function()
+	bringing = not bringing
+	
+	if bringing then
+		BringBtn.Text = "Stop Bring Loop"
+		
+		while bringing do
+			for _, food in pairs(workspace.PickupItems.Food:GetChildren()) do
+				
+				local part = food:IsA("BasePart") and food
+					or food:FindFirstChildWhichIsA("BasePart")
+				
+				if part and hrp then
+					part.CFrame = hrp.CFrame
+				end
+			end
+			
+			task.wait()
+		end
+		
+	else
+		BringBtn.Text = "Start Bring Loop"
+	end
+end)
