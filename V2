@@ -62,8 +62,8 @@ ScreenGui.Parent = game.CoreGui
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Parent = ScreenGui
-MainFrame.Size = UDim2.new(0,280,0,360)
-MainFrame.Position = UDim2.new(0.5,-140,0.5,-180)
+MainFrame.Size = UDim2.new(0,280,0,420)
+MainFrame.Position = UDim2.new(0.5,-140,0.5,-210)
 MainFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
 MainFrame.Active = true
 MainFrame.Draggable = true
@@ -125,11 +125,12 @@ end
 local BringBtn = createButton("Start Bring Loop",45)
 local ConvertBtn = createButton("Auto Convert OFF",95)
 local RebirthBtn = createButton("Auto Rebirth OFF",145)
+local ChestBtn = createButton("Auto Cosmic Chest OFF",195)
 
-local SpeedBox = createBox("WalkSpeed",205)
-local JumpBox = createBox("JumpPower",250)
+local SpeedBox = createBox("WalkSpeed",255)
+local JumpBox = createBox("JumpPower",300)
 
-local ApplyBtn = createButton("Apply Speed & Jump",300)
+local ApplyBtn = createButton("Apply Speed & Jump",350)
 
 --====================================================
 -- FOOD LOOP
@@ -229,6 +230,43 @@ RebirthBtn.MouseButton1Click:Connect(function()
 
 	else
 		RebirthBtn.Text = "Auto Rebirth OFF"
+	end
+end)
+
+--====================================================
+-- AUTO COSMIC CHEST
+--====================================================
+
+local autoChest = false
+
+ChestBtn.MouseButton1Click:Connect(function()
+
+	autoChest = not autoChest
+
+	if autoChest then
+
+		ChestBtn.Text = "Auto Cosmic Chest ON"
+
+		task.spawn(function()
+
+			while autoChest do
+
+				local args = {
+					"OpenAuraChest",
+					"Cosmic Chest"
+				}
+
+				ReplicatedStorage
+					:WaitForChild("Events")
+					:WaitForChild("GeneralRemoteEvent")
+					:FireServer(unpack(args))
+
+				task.wait(0.1)
+			end
+		end)
+
+	else
+		ChestBtn.Text = "Auto Cosmic Chest OFF"
 	end
 end)
 
